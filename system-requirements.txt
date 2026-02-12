@@ -1,0 +1,12 @@
+need architecture and design for below requirement:
+
+I have various tasks like , azure resource management, local file system manipulations, build agents etc., 
+I want to develop a system where manager agent and some dev agents. each dev agent responsible for specific task like build agent monitoring. 
+Have a portal where I should have user input and one will use some natural language like - "give me application virtual machines"
+"cleanup old virtual images"
+
+system should use manager agent to kick off dev agent to do the job
+give report of the job
+
+I have azure open ai api key and available other azure resources I can use.
+planning to use “Autogen” framework with python

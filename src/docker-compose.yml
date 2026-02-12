@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+  # Multi-Agent API Service
+  agent-api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: multiagent-api
+    ports:
+      - "5000:5000"
+    environment:
+      # Override these with your actual values or use .env file
+      - AZURE_OPENAI_ENDPOINT=${AZURE_OPENAI_ENDPOINT}
+      - AZURE_OPENAI_API_KEY=${AZURE_OPENAI_API_KEY}
+      - AZURE_OPENAI_DEPLOYMENT=${AZURE_OPENAI_DEPLOYMENT:-gpt-4}
+      - AZURE_OPENAI_API_VERSION=${AZURE_OPENAI_API_VERSION:-2024-06-01}
+      - FLASK_HOST=0.0.0.0
+      - FLASK_PORT=5000
+      - FLASK_DEBUG=${FLASK_DEBUG:-False}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - AGENT_TIMEOUT=${AGENT_TIMEOUT:-300}
+      - MAX_TURNS=${MAX_TURNS:-10}
+    volumes:
+      # Mount .env file (optional - can use environment variables instead)
+      - ./.env:/app/.env:ro
+      # Mount source code for development (comment out for production)
+      # - ./src:/app/src:ro
+    restart: unless-stopped
+    networks:
+      - agent-network
+    healthcheck:
+      test: ["CMD", "python", "-c", "import requests; requests.get('http://localhost:5000/api/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Console Application (optional - for interactive testing)
+  # Uncomment to run console app alongside API
+  # agent-console:
+  #   build:
+  #     context: .
+  #     dockerfile: Dockerfile
+  #   container_name: multiagent-console
+  #   command: python -m src.console.main
+  #   environment:
+  #     - AZURE_OPENAI_ENDPOINT=${AZURE_OPENAI_ENDPOINT}
+  #     - AZURE_OPENAI_API_KEY=${AZURE_OPENAI_API_KEY}
+  #     - AZURE_OPENAI_DEPLOYMENT=${AZURE_OPENAI_DEPLOYMENT:-gpt-4}
+  #     - AZURE_OPENAI_API_VERSION=${AZURE_OPENAI_API_VERSION:-2024-06-01}
+  #     - LOG_LEVEL=${LOG_LEVEL:-INFO}
+  #   volumes:
+  #     - ./.env:/app/.env:ro
+  #   stdin_open: true
+  #   tty: true
+  #   networks:
+  #     - agent-network
+
+networks:
+  agent-network:
+    driver: bridge
